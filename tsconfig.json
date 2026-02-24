@@ -1,0 +1,14 @@
+// This file is needed to enable BigInt literals (123n syntax) in TypeScript
+// by targeting ES2020 or later, which supports modern JavaScript features.
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "strict": true
+  }
+}
+
