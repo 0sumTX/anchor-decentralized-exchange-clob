@@ -1,0 +1,36 @@
+name: Solana devnet preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+concurrency:
+  group: draft-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Deploy devnet preview via 0tx Draft
+        uses: 0sumTX/draft-preview@v1
+        with:
+          install-sbf: true
+          build-cmd: |
+            sed -i "s/declare_id!(\".*\")/declare_id!(\"$DRAFT_PROGRAM_ID\")/" programs/clob/src/lib.rs
+            sed -i "s/\"address\": \"81BUEtpCPHDQhm9M8Y3hiKy6wvzymqNcf3jTmZYJS7cc\"/\"address\": \"$DRAFT_PROGRAM_ID\"/" idl/clob.json
+            grep -Fq "declare_id!(\"$DRAFT_PROGRAM_ID\")" programs/clob/src/lib.rs
+            cargo build-sbf --manifest-path programs/clob/Cargo.toml --tools-version v1.56 --arch v3
+          so-path: target/deploy/clob.so
+          idl-path: idl/clob.json
